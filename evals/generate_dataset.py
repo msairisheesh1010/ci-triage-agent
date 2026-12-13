@@ -66,7 +66,7 @@ def code_bug_python():
         "=================================== FAILURES ===================================",
         f"___________________________ test_{fn} ___________________________",
         f'  File "src/billing/{fn}.py", line {rng.randint(10, 90)}, in {fn}',
-        f"    return round(total * rate, 2)",
+        "    return round(total * rate, 2)",
         f"E       AssertionError: assert {got} == {exp}",
         f"FAILED tests/test_billing.py::test_{fn} - AssertionError: assert {got} == {exp}",
         "========================= 1 failed, 213 passed in 41.20s =========================",
