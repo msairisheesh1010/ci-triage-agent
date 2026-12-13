@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ci-triage-agent"
+version = "0.1.0"
+description = "LLM agent that classifies failed CI runs (code bug, flaky test, infra, dependency) and finds the suspect commit."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Sai Risheesh Meka" }]
+dependencies = ["requests>=2.31"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+triage = "triage.cli:main"
+
+[tool.setuptools]
+packages = ["triage", "evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120

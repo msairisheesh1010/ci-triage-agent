@@ -1,0 +1,41 @@
+# Copy this into .github/workflows/ of the repo you want triaged.
+# When the "CI" workflow fails on a pull request, this job downloads the logs,
+# classifies the failure and posts (or updates) one comment on the PR.
+name: Triage failed CI
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+  contents: read
+
+jobs:
+  triage:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "git+https://github.com/msairisheesh1010/ci-triage-agent.git"
+      - name: Triage
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}   # optional: omit to use the rule engine only
+        run: |
+          LLM_FLAG=""
+          if [ -n "$ANTHROPIC_API_KEY" ]; then LLM_FLAG="--llm"; fi
+          triage github \
+            --repo "${{ github.repository }}" \
+            --run-id "${{ github.event.workflow_run.id }}" \
+            --pr "${{ github.event.workflow_run.pull_requests[0].number }}" \
+            --good "${{ github.event.workflow_run.pull_requests[0].base.sha }}" \
+            --bad "${{ github.event.workflow_run.head_sha }}" \
+            $LLM_FLAG
